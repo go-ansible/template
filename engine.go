@@ -193,6 +193,9 @@ func wholeExpression(s string) (expr string, ok bool) {
 // Render renders a full template string (text mixed with {{ }} / {% %})
 // to its string form.
 func (e *Engine) Render(src string, data map[string]any) (string, error) {
+	// gonja's parser rejects a block condition whose parentheses span
+	// lines; Jinja2 sees those newlines as ordinary whitespace.
+	src = joinBlockNewlines(src)
 	// String literals containing a backslash are lifted out before
 	// gonja sees them — see liftRawStringLiterals for why. An engine
 	// rendering a template FILE skips that: real Ansible uses plain
